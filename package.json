@@ -1,0 +1,27 @@
+{
+  "name": "mcp-client-typescript",
+  "version": "1.0.0",
+  "main": "dist/http-client.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && node dist/http-client.js",
+    "dev": "npm run build && npm start",
+    "demo": "node demo-connection.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "@modelcontextprotocol/sdk": "^1.5.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
