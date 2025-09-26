@@ -27,9 +27,9 @@ class HTTPMCPClient {
     
     // Set default headers for your account
     this.httpHeaders = {
-      "businessId": "2ab541b0-4105-42d1-b97e-8394591e7407",
-      "userId": "c0f2b816-ee74-47d3-a83e-75363adbf163",
-      "planId": "2c891bdd-caf0-4ca7-85dd-8b4ec77a6fdf",
+      "businessId": "3fa06eef-5865-4ad1-a2ab-27c6f1e31355",
+      "userId": "c8afe1b9-f703-49ec-be48-13989bf1eed8",
+      "planId": "cb167407-3667-49fd-a165-20eb762cb4f9",
       "userRole": "OWNER"
     };
   }
@@ -64,23 +64,37 @@ class HTTPMCPClient {
       console.log("Connecting to MCP server via HTTP...");
       this.serverUrl = serverUrl;
       
-      // Test connection
-      const initResponse = await this.makeMCPRequest('initialize', {
-        protocolVersion: '2024-11-05',
-        capabilities: {},
-        clientInfo: { name: 'http-mcp-client', version: '1.0.0' }
-      });
+      // try to get available tools first
+      try {
+        const toolsResponse = await this.makeMCPRequest('tools/list', {});
+        this.availableTools = toolsResponse.result?.tools || [];
+        console.log("Connected to MCP server");
+      } catch (toolsError: any) {
+        // if tools/list fails, try initialize method
+        console.log("Trying initialize method...");
+        const initResponse = await this.makeMCPRequest('initialize', {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: { name: 'http-mcp-client', version: '1.0.0' }
+        });
+        
+        console.log("Connected to:", initResponse.result?.serverInfo);
+        
+        // get tools after initialize
+        const toolsResponse = await this.makeMCPRequest('tools/list', {});
+        this.availableTools = toolsResponse.result?.tools || [];
+      }
       
-             console.log("Connected to:", initResponse.result?.serverInfo);
-             console.log("Using account headers:", Object.keys(this.httpHeaders).join(", "));
-             
-             // Get available tools
-      const toolsResponse = await this.makeMCPRequest('tools/list', {});
-      this.availableTools = toolsResponse.result?.tools || [];
+      console.log("Using account headers:", Object.keys(this.httpHeaders).join(", "));
       
-      // Get available prompts
-      const promptsResponse = await this.makeMCPRequest('prompts/list', {});
-      this.availablePrompts = promptsResponse.result?.prompts || [];
+      // get available prompts
+      try {
+        const promptsResponse = await this.makeMCPRequest('prompts/list', {});
+        this.availablePrompts = promptsResponse.result?.prompts || [];
+      } catch (promptsError) {
+        console.log("Prompts not available on this server");
+        this.availablePrompts = [];
+      }
       
       console.log("Available tools:", this.availableTools.map(t => t.name));
       console.log("Available prompts:", this.availablePrompts.map(p => p.name));
